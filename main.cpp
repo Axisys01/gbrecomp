@@ -2,7 +2,11 @@
 #include <fstream>
 #include <vector>
 #include <cstdint>
+#include <iomanip>
 
+uint16_t read16(const std::vector<uint8_t>& rom, uint16_t pos) {
+    return (rom[pos + 1] << 8) | rom[pos];
+    }
 
 int main() { 
     std::ifstream RomFile("cpu_instrs.gb", std::ios::binary);
@@ -31,9 +35,49 @@ int main() {
     std::cout << "\n"; 
 
     for (int i = 0x100; i <= 0x103; i++) {
-        std::cout << std::hex << (int)rom[i] << "\n";
+        std::cout << std::hex << (int)rom[i] << " ";
     }
 
     std::cout << "\n"; 
+
+    uint16_t pc = 0x100;
+    while (true) {
+        if (rom[pc] == 0x00) {
+            std::cout << "NOP\n";
+            pc += 1;
+        } else if (rom[pc] == 0xC3) {
+            uint16_t address = read16(rom, pc + 1);
+            std::cout << "JP " << "0x";
+            std::cout << std::setfill('0') << std::setw(4) << address << "\n";
+            pc = address;
+        } else if (rom[pc] == 0xF3) {
+            std::cout << "DI\n";
+            pc += 1;
+        } else if (rom[pc] == 0x31) {
+            uint16_t address = read16(rom, pc + 1);
+            std::cout << "LD SP, " << "0x";
+            std::cout << std::setfill('0') << std::setw(4) << address << "\n";
+            pc += 3;
+        } else if (rom[pc] == 0xea) {
+            uint16_t address = read16(rom, pc + 1);
+            std::cout << "LD [0x" << std::setfill('0') << std::setw(4) << address << "], A\n";
+            pc += 3;
+        } else if (rom[pc] == 0x3e) {
+            uint8_t value = rom[pc + 1];
+            std::cout << "LD A, " << "0x";
+            std::cout << std::setfill('0') << std::setw(2) << std::hex << (int)value << "\n";
+            pc += 2;
+        } else if (rom[pc] == 0xe0) {
+            uint16_t value = 0xFF00 + rom[pc + 1];
+            std::cout << "LDH [0x" << std::setfill('0') << std::setw(4) << (int)value << "], A\n";
+            pc += 2;
+        } else {
+            std::cout << "Unknown instruction: 0x" << std::hex << (int)rom[pc] << "\n";
+            pc += 1;
+            return 0;
+        }
+    }
+    
+
     return 0;
 }
