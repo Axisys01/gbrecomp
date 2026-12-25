@@ -23,7 +23,7 @@ int main() {
         return 1;
     }
 
-    for (int i = 0x134; i <= 0x147; i++) {
+    for (int i = 0x134; i <= 0x143; i++) {
         if (rom[i] == 0) break;      // hit a zero, so the title is over
         std::cout << (char)rom[i];    // this byte, as a char
     }
