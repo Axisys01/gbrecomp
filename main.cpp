@@ -41,6 +41,14 @@ int main() {
     std::cout << "\n"; 
 
     uint16_t pc = 0x100;
+
+    std::ofstream out("out.cpp");
+    out << "#include <cstdint>\n";
+    out << "uint8_t a = 0;\n";
+    out << "uint16_t sp = 0;\n";
+    out << "uint8_t mem[0x10000];\n";
+    out << "int main() {\n";
+
     while (true) {
         if (rom[pc] == 0x00) {
             std::cout << "NOP\n";
@@ -66,18 +74,24 @@ int main() {
             uint8_t value = rom[pc + 1];
             std::cout << "LD A, " << "0x";
             std::cout << std::setfill('0') << std::setw(2) << std::hex << (int)value << "\n";
+            out << "a = 0x" << std::hex << (int)value << ";\n";
             pc += 2;
         } else if (rom[pc] == 0xe0) {
             uint16_t value = 0xFF00 + rom[pc + 1];
             std::cout << "LDH [0x" << std::setfill('0') << std::setw(4) << (int)value << "], A\n";
             pc += 2;
+        } else if (rom[pc] == 0x21) {
+            uint16_t address = read16(rom, pc + 1);
+            std::cout << "LD HL, " << "0x";
+            std::cout << std::setfill('0') << std::setw(4) << address << "\n";
+            pc += 3;
         } else {
             std::cout << "Unknown instruction: 0x" << std::hex << (int)rom[pc] << "\n";
-            pc += 1;
-            return 0;
+            break;
         }
     }
-    
+    out << "    return 0;\n";
+    out << "}\n";
 
     return 0;
 }
