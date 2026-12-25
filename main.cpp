@@ -46,6 +46,8 @@ int main() {
     out << "#include <cstdint>\n";
     out << "uint8_t a = 0;\n";
     out << "uint16_t sp = 0;\n";
+    out << "uint8_t h = 0;\n";
+    out << "uint8_t l = 0;\n";
     out << "uint8_t mem[0x10000];\n";
     out << "int main() {\n";
 
@@ -65,25 +67,30 @@ int main() {
             uint16_t address = read16(rom, pc + 1);
             std::cout << "LD SP, " << "0x";
             std::cout << std::setfill('0') << std::setw(4) << address << "\n";
+            out << "sp = 0x" << std::setfill('0') << std::setw(4) << std::hex << address << ";\n";
             pc += 3;
         } else if (rom[pc] == 0xea) {
             uint16_t address = read16(rom, pc + 1);
             std::cout << "LD [0x" << std::setfill('0') << std::setw(4) << address << "], A\n";
+            out << "mem[0x" << std::setfill('0') << std::setw(4) << std::hex << address << "] = a;\n";
             pc += 3;
         } else if (rom[pc] == 0x3e) {
             uint8_t value = rom[pc + 1];
             std::cout << "LD A, " << "0x";
             std::cout << std::setfill('0') << std::setw(2) << std::hex << (int)value << "\n";
-            out << "a = 0x" << std::hex << (int)value << ";\n";
+            out << "a = 0x" << std::setfill('0') << std::setw(2) << std::hex << (int)value << ";\n";
             pc += 2;
         } else if (rom[pc] == 0xe0) {
             uint16_t value = 0xFF00 + rom[pc + 1];
             std::cout << "LDH [0x" << std::setfill('0') << std::setw(4) << (int)value << "], A\n";
+            out << "mem[0x" << std::setfill('0') << std::setw(4) << std::hex << (int)value << "] = a;\n";
             pc += 2;
         } else if (rom[pc] == 0x21) {
             uint16_t address = read16(rom, pc + 1);
             std::cout << "LD HL, " << "0x";
             std::cout << std::setfill('0') << std::setw(4) << address << "\n";
+            out << "h = 0x" << std::setfill('0') << std::setw(2) << std::hex << (address >> 8) << ";\n";
+            out << "l = 0x" << std::setfill('0') << std::setw(2) << std::hex << (address & 0xFF) << ";\n";
             pc += 3;
         } else {
             std::cout << "Unknown instruction: 0x" << std::hex << (int)rom[pc] << "\n";
