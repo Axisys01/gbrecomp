@@ -92,6 +92,17 @@ int main() {
             out << "h = 0x" << std::setfill('0') << std::setw(2) << std::hex << (address >> 8) << ";\n";
             out << "l = 0x" << std::setfill('0') << std::setw(2) << std::hex << (address & 0xFF) << ";\n";
             pc += 3;
+        } else if (rom[pc] == 0xcd) {
+            uint16_t address = read16(rom, pc + 1);
+            std::cout << "CALL " << "0x";
+            std::cout << std::setfill('0') << std::setw(4) << address;
+            uint16_t returnAddress = pc + 3;
+            std::cout << ", return to 0x" << std::setfill('0') << std::setw(4) << returnAddress << "\n";
+            pc = address;
+        } else if (rom[pc] == 0x7d) {
+            std::cout << "LD A, L\n";
+            out << "a = l;\n";
+            pc += 1;
         } else {
             std::cout << "Unknown instruction: 0x" << std::hex << (int)rom[pc] << "\n";
             break;
